@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Tic-Tac-Toe Pro</title>
+	<style>
+		:root {
+			--bg: #0f172a;
+			--bg-soft: #1e293b;
+			--panel: rgba(15, 23, 42, 0.78);
+			--panel-border: rgba(148, 163, 184, 0.24);
+			--line: #334155;
+			--text: #e2e8f0;
+			--text-soft: #94a3b8;
+			--x-color: #38bdf8;
+			--o-color: #f59e0b;
+			--accent: #22c55e;
+			--danger: #ef4444;
+			--radius-lg: 22px;
+			--radius-md: 14px;
+			--shadow: 0 22px 45px rgba(2, 6, 23, 0.55);
+		}
+
+		* {
+			margin: 0;
+			padding: 0;
+			box-sizing: border-box;
+		}
+
+		html,
+		body {
+			height: 100%;
+		}
+
+		body {
+			font-family: "Sora", "Trebuchet MS", "Segoe UI", sans-serif;
+			color: var(--text);
+			background:
+				radial-gradient(800px circle at 8% 14%, rgba(56, 189, 248, 0.2), transparent 42%),
+				radial-gradient(700px circle at 92% 14%, rgba(245, 158, 11, 0.16), transparent 40%),
+				linear-gradient(140deg, #020617, #0b1120 45%, #0f172a);
+			display: grid;
+			place-items: center;
+			padding: 18px;
+		}
+
+		.app {
+			width: min(980px, 100%);
+			display: grid;
+			grid-template-columns: 1.05fr 0.95fr;
+			gap: 18px;
+		}
+
+		.card {
+			background: var(--panel);
+			border: 1px solid var(--panel-border);
+			border-radius: var(--radius-lg);
+			box-shadow: var(--shadow);
+			backdrop-filter: blur(14px);
+			-webkit-backdrop-filter: blur(14px);
+		}
+
+		.left-panel {
+			padding: 22px;
+			display: flex;
+			flex-direction: column;
+			gap: 18px;
+		}
+
+		.head {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			gap: 10px;
+		}
+
+		h1 {
+			font-size: clamp(1.25rem, 2.2vw, 1.8rem);
+			letter-spacing: 0.4px;
+			font-weight: 700;
+		}
+
+		.chip {
+			font-size: 0.82rem;
+			border: 1px solid rgba(148, 163, 184, 0.35);
+			color: var(--text-soft);
+			border-radius: 999px;
+			padding: 6px 11px;
+			min-width: 100px;
+			text-align: center;
+		}
+
+		.chip.live {
+			border-color: transparent;
+			color: #052e16;
+			background: #86efac;
+			font-weight: 700;
+		}
+
+		.status-box {
+			background: rgba(2, 6, 23, 0.45);
+			border: 1px solid rgba(148, 163, 184, 0.2);
+			border-radius: var(--radius-md);
+			padding: 14px;
+			font-size: 0.98rem;
+			color: #cbd5e1;
+			min-height: 54px;
+			display: flex;
+			align-items: center;
+		}
+
+		.board {
+			display: grid;
+			grid-template-columns: repeat(3, minmax(90px, 1fr));
+			gap: 10px;
+		}
+
+		.cell {
+			aspect-ratio: 1 / 1;
+			border-radius: 14px;
+			border: 1px solid #334155;
+			background: linear-gradient(180deg, rgba(15, 23, 42, 0.85), rgba(2, 6, 23, 0.95));
+			color: var(--text);
+			font-family: "Sora", sans-serif;
+			font-size: clamp(2rem, 7vw, 3.1rem);
+			font-weight: 800;
+			cursor: pointer;
+			transition: transform 0.16s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+		}
+
+		.cell:hover:enabled {
+			transform: translateY(-2px);
+			border-color: #64748b;
+			box-shadow: 0 10px 20px rgba(2, 6, 23, 0.45);
+		}
+
+		.cell:disabled {
+			cursor: not-allowed;
+			opacity: 0.96;
+		}
+
+		.cell.x {
+			color: var(--x-color);
+			text-shadow: 0 0 18px rgba(56, 189, 248, 0.32);
+		}
+
+		.cell.o {
+			color: var(--o-color);
+			text-shadow: 0 0 18px rgba(245, 158, 11, 0.3);
+		}
+
+		.cell.win {
+			border-color: var(--accent);
+			box-shadow: inset 0 0 0 1px rgba(34, 197, 94, 0.45), 0 0 26px rgba(34, 197, 94, 0.2);
+			background: linear-gradient(180deg, rgba(20, 83, 45, 0.58), rgba(2, 6, 23, 0.9));
+		}
+
+		.control-row {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(120px, 1fr));
+			gap: 10px;
+		}
+
+		button,
+		select {
+			border: 0;
+			border-radius: 12px;
+			padding: 11px 12px;
+			font-size: 0.95rem;
+			font-weight: 600;
+			font-family: "Sora", sans-serif;
+			color: var(--text);
+		}
+
+		.btn {
+			cursor: pointer;
+			transition: transform 0.16s ease, opacity 0.2s ease;
+		}
+
+		.btn:active {
+			transform: scale(0.98);
+		}
+
+		.btn.primary {
+			background: linear-gradient(135deg, #2563eb, #0ea5e9);
+		}
+
+		.btn.secondary {
+			background: #1e293b;
+			border: 1px solid rgba(148, 163, 184, 0.24);
+		}
+
+		.btn.warn {
+			background: rgba(239, 68, 68, 0.2);
+			border: 1px solid rgba(239, 68, 68, 0.35);
+			color: #fecaca;
+		}
+
+		.right-panel {
+			padding: 22px;
+			display: flex;
+			flex-direction: column;
+			gap: 14px;
+		}
+
+		.settings {
+			display: grid;
+			gap: 10px;
+		}
+
+		.setting-group {
+			display: grid;
+			gap: 8px;
+		}
+
+		.setting-label {
+			font-size: 0.85rem;
+			color: var(--text-soft);
+			letter-spacing: 0.2px;
+		}
+
+		.tabs {
+			display: grid;
+			grid-template-columns: repeat(2, 1fr);
+			gap: 8px;
+		}
+
+		.tab {
+			background: #1e293b;
+			border: 1px solid rgba(148, 163, 184, 0.2);
+		}
+
+		.tab.active {
+			background: linear-gradient(135deg, #0ea5e9, #2563eb);
+			border-color: transparent;
+		}
+
+		.select {
+			background: #111827;
+			border: 1px solid rgba(148, 163, 184, 0.28);
+			outline: none;
+		}
+
+		.scoreboard {
+			margin-top: 6px;
+			display: grid;
+			grid-template-columns: repeat(3, 1fr);
+			gap: 8px;
+		}
+
+		.score-card {
+			padding: 12px;
+			border-radius: 12px;
+			background: rgba(2, 6, 23, 0.42);
+			border: 1px solid rgba(148, 163, 184, 0.2);
+			text-align: center;
+		}
+
+		.score-label {
+			font-size: 0.76rem;
+			color: var(--text-soft);
+			margin-bottom: 6px;
+			letter-spacing: 0.3px;
+		}
+
+		.score-value {
+			font-size: 1.45rem;
+			font-weight: 700;
+		}
+
+		.x-value {
+			color: var(--x-color);
+		}
+
+		.o-value {
+			color: var(--o-color);
+		}
+
+		.d-value {
+			color: #cbd5e1;
+		}
+
+		.rules {
+			font-size: 0.86rem;
+			color: var(--text-soft);
+			line-height: 1.65;
+			background: rgba(2, 6, 23, 0.36);
+			border-radius: 12px;
+			border: 1px dashed rgba(148, 163, 184, 0.24);
+			padding: 12px;
+		}
+
+		@media (max-width: 920px) {
+			.app {
+				grid-template-columns: 1fr;
+			}
+		}
+
+		@media (max-width: 520px) {
+			body {
+				padding: 10px;
+			}
+
+			.left-panel,
+			.right-panel {
+				padding: 16px;
+			}
+
+			.control-row {
+				grid-template-columns: 1fr;
+			}
+
+			.board {
+				gap: 8px;
+			}
+		}
+	</style>
+</head>
+<body>
+	<main class="app" aria-label="Tic-Tac-Toe Game Application">
+		<section class="card left-panel">
+			<div class="head">
+				<h1>Tic-Tac-Toe Pro</h1>
+				<div class="chip" id="turnChip">PLAYER X TURN</div>
+			</div>
+
+			<div class="status-box" id="statusText">Choose mode and start playing.</div>
+
+			<div class="board" id="board" role="grid" aria-label="Tic-Tac-Toe Board">
+				<button class="cell" data-index="0" aria-label="Cell 1"></button>
+				<button class="cell" data-index="1" aria-label="Cell 2"></button>
+				<button class="cell" data-index="2" aria-label="Cell 3"></button>
+				<button class="cell" data-index="3" aria-label="Cell 4"></button>
+				<button class="cell" data-index="4" aria-label="Cell 5"></button>
+				<button class="cell" data-index="5" aria-label="Cell 6"></button>
+				<button class="cell" data-index="6" aria-label="Cell 7"></button>
+				<button class="cell" data-index="7" aria-label="Cell 8"></button>
+				<button class="cell" data-index="8" aria-label="Cell 9"></button>
+			</div>
+
+			<div class="control-row">
+				<button class="btn primary" id="newRoundBtn" type="button">New Round</button>
+				<button class="btn warn" id="resetScoreBtn" type="button">Reset Score</button>
+			</div>
+		</section>
+
+		<aside class="card right-panel">
+			<div class="settings">
+				<div class="setting-group">
+					<p class="setting-label">GAME MODE</p>
+					<div class="tabs" role="tablist" aria-label="Game mode selector">
+						<button class="btn tab active" id="modePvp" type="button">Player vs Player</button>
+						<button class="btn tab" id="modeAi" type="button">Player vs AI</button>
+					</div>
+				</div>
+
+				<div class="setting-group">
+					<label class="setting-label" for="difficulty">AI DIFFICULTY</label>
+					<select class="select" id="difficulty" disabled>
+						<option value="easy">Easy (Random)</option>
+						<option value="hard">Hard (Smart)</option>
+					</select>
+				</div>
+			</div>
+
+			<div class="scoreboard" aria-label="Scoreboard">
+				<div class="score-card">
+					<p class="score-label">PLAYER X</p>
+					<p class="score-value x-value" id="scoreX">0</p>
+				</div>
+				<div class="score-card">
+					<p class="score-label" id="middleScoreLabel">PLAYER O</p>
+					<p class="score-value o-value" id="scoreO">0</p>
+				</div>
+				<div class="score-card">
+					<p class="score-label">DRAWS</p>
+					<p class="score-value d-value" id="scoreD">0</p>
+				</div>
+			</div>
+
+			<div class="rules">
+				First to align three marks wins the round. In AI mode, you play as <strong>X</strong> and AI plays as <strong>O</strong>.
+				Use <strong>New Round</strong> to replay quickly, or <strong>Reset Score</strong> to clear the scoreboard.
+			</div>
+		</aside>
+	</main>
+
+	<script>
+		const WIN_LINES = [
+			[0, 1, 2],
+			[3, 4, 5],
+			[6, 7, 8],
+			[0, 3, 6],
+			[1, 4, 7],
+			[2, 5, 8],
+			[0, 4, 8],
+			[2, 4, 6]
+		];
+
+		const cells = Array.from(document.querySelectorAll(".cell"));
+		const turnChip = document.getElementById("turnChip");
+		const statusText = document.getElementById("statusText");
+
+		const modePvpBtn = document.getElementById("modePvp");
+		const modeAiBtn = document.getElementById("modeAi");
+		const difficultySelect = document.getElementById("difficulty");
+		const middleScoreLabel = document.getElementById("middleScoreLabel");
+
+		const newRoundBtn = document.getElementById("newRoundBtn");
+		const resetScoreBtn = document.getElementById("resetScoreBtn");
+
+		const scoreXEl = document.getElementById("scoreX");
+		const scoreOEl = document.getElementById("scoreO");
+		const scoreDEl = document.getElementById("scoreD");
+
+		let board = Array(9).fill("");
+		let currentPlayer = "X";
+		let gameOver = false;
+		let mode = "pvp";
+		let aiDifficulty = "easy";
+
+		const scores = {
+			X: 0,
+			O: 0,
+			D: 0
+		};
+
+		function setStatus(message, isLive = false) {
+			statusText.textContent = message;
+			turnChip.classList.toggle("live", isLive);
+		}
+
+		function updateTurnChip() {
+			if (gameOver) {
+				turnChip.textContent = "ROUND OVER";
+				return;
+			}
+
+			if (mode === "ai" && currentPlayer === "O") {
+				turnChip.textContent = "AI THINKING";
+				return;
+			}
+
+			turnChip.textContent = `PLAYER ${currentPlayer} TURN`;
+		}
+
+		function renderBoard() {
+			cells.forEach((cell, index) => {
+				const value = board[index];
+				cell.textContent = value;
+				cell.disabled = gameOver || value !== "" || (mode === "ai" && currentPlayer === "O");
+				cell.classList.remove("x", "o");
+
+				if (value === "X") {
+					cell.classList.add("x");
+				}
+
+				if (value === "O") {
+					cell.classList.add("o");
+				}
+			});
+		}
+
+		function highlightWin(line) {
+			line.forEach((index) => {
+				cells[index].classList.add("win");
+			});
+		}
+
+		function clearWinHighlight() {
+			cells.forEach((cell) => cell.classList.remove("win"));
+		}
+
+		function checkWinner(boardState) {
+			for (const line of WIN_LINES) {
+				const [a, b, c] = line;
+				if (boardState[a] && boardState[a] === boardState[b] && boardState[a] === boardState[c]) {
+					return { winner: boardState[a], line };
+				}
+			}
+
+			if (boardState.every((cell) => cell !== "")) {
+				return { winner: "D", line: null };
+			}
+
+			return null;
+		}
+
+		function updateScoreboard() {
+			scoreXEl.textContent = String(scores.X);
+			scoreOEl.textContent = String(scores.O);
+			scoreDEl.textContent = String(scores.D);
+		}
+
+		function endRound(result) {
+			gameOver = true;
+
+			if (result.winner === "D") {
+				scores.D += 1;
+				setStatus("Draw round. No winner this time.", false);
+			} else {
+				scores[result.winner] += 1;
+				highlightWin(result.line);
+
+				if (mode === "ai" && result.winner === "O") {
+					setStatus("AI wins this round. Try again.", false);
+				} else {
+					setStatus(`Player ${result.winner} wins the round!`, false);
+				}
+			}
+
+			updateScoreboard();
+			updateTurnChip();
+			renderBoard();
+		}
+
+		function switchPlayer() {
+			currentPlayer = currentPlayer === "X" ? "O" : "X";
+			updateTurnChip();
+		}
+
+		function applyMove(index, player) {
+			board[index] = player;
+			renderBoard();
+
+			const result = checkWinner(board);
+			if (result) {
+				endRound(result);
+				return;
+			}
+
+			switchPlayer();
+			renderBoard();
+		}
+
+		function availableMoves(state) {
+			return state
+				.map((value, index) => (value === "" ? index : -1))
+				.filter((index) => index !== -1);
+		}
+
+		function randomAiMove() {
+			const moves = availableMoves(board);
+			return moves[Math.floor(Math.random() * moves.length)];
+		}
+
+		function minimax(state, player) {
+			const result = checkWinner(state);
+			if (result) {
+				if (result.winner === "O") {
+					return { score: 10 };
+				}
+				if (result.winner === "X") {
+					return { score: -10 };
+				}
+				return { score: 0 };
+			}
+
+			const moves = [];
+			for (const index of availableMoves(state)) {
+				const next = [...state];
+				next[index] = player;
+
+				const nextPlayer = player === "O" ? "X" : "O";
+				const outcome = minimax(next, nextPlayer);
+
+				moves.push({
+					index,
+					score: outcome.score
+				});
+			}
+
+			if (player === "O") {
+				let best = moves[0];
+				moves.forEach((move) => {
+					if (move.score > best.score) {
+						best = move;
+					}
+				});
+				return best;
+			}
+
+			let best = moves[0];
+			moves.forEach((move) => {
+				if (move.score < best.score) {
+					best = move;
+				}
+			});
+			return best;
+		}
+
+		function smartAiMove() {
+			const best = minimax([...board], "O");
+			return best.index;
+		}
+
+		function maybeRunAiTurn() {
+			if (mode !== "ai" || gameOver || currentPlayer !== "O") {
+				return;
+			}
+
+			setStatus("AI is making a move...", true);
+			renderBoard();
+
+			setTimeout(() => {
+				if (gameOver || currentPlayer !== "O") {
+					return;
+				}
+
+				const move = aiDifficulty === "hard" ? smartAiMove() : randomAiMove();
+				if (move !== undefined) {
+					applyMove(move, "O");
+				}
+
+				if (!gameOver) {
+					setStatus("Your turn. Pick a cell.", true);
+				}
+			}, 420);
+		}
+
+		function onCellClick(event) {
+			const index = Number(event.currentTarget.dataset.index);
+
+			if (gameOver || board[index] !== "") {
+				return;
+			}
+
+			if (mode === "ai" && currentPlayer === "O") {
+				return;
+			}
+
+			applyMove(index, currentPlayer);
+
+			if (!gameOver) {
+				if (mode === "ai") {
+					maybeRunAiTurn();
+				} else {
+					setStatus(`Player ${currentPlayer} turn.`, true);
+				}
+			}
+		}
+
+		function startNewRound() {
+			board = Array(9).fill("");
+			currentPlayer = "X";
+			gameOver = false;
+			clearWinHighlight();
+			renderBoard();
+			updateTurnChip();
+
+			if (mode === "ai") {
+				setStatus("Your turn. You are X.", true);
+			} else {
+				setStatus("Player X turn.", true);
+			}
+		}
+
+		function resetScoreboard() {
+			scores.X = 0;
+			scores.O = 0;
+			scores.D = 0;
+			updateScoreboard();
+			startNewRound();
+			setStatus("Scores reset. New round started.", true);
+		}
+
+		function setMode(nextMode) {
+			mode = nextMode;
+			modePvpBtn.classList.toggle("active", mode === "pvp");
+			modeAiBtn.classList.toggle("active", mode === "ai");
+			difficultySelect.disabled = mode !== "ai";
+			middleScoreLabel.textContent = mode === "ai" ? "AI (O)" : "PLAYER O";
+			startNewRound();
+		}
+
+		cells.forEach((cell) => {
+			cell.addEventListener("click", onCellClick);
+		});
+
+		modePvpBtn.addEventListener("click", () => setMode("pvp"));
+		modeAiBtn.addEventListener("click", () => setMode("ai"));
+		difficultySelect.addEventListener("change", () => {
+			aiDifficulty = difficultySelect.value;
+			startNewRound();
+			setStatus(`AI difficulty set to ${aiDifficulty}.`, true);
+		});
+
+		newRoundBtn.addEventListener("click", startNewRound);
+		resetScoreBtn.addEventListener("click", resetScoreboard);
+
+		document.addEventListener("keydown", (event) => {
+			if (event.code === "KeyN") {
+				startNewRound();
+			}
+
+			if (event.code === "Digit1") {
+				setMode("pvp");
+			}
+
+			if (event.code === "Digit2") {
+				setMode("ai");
+			}
+		});
+
+		updateScoreboard();
+		startNewRound();
+	</script>
+</body>
+</html>
